@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriTech Solutions - Smart Farming Assistant</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Loading AgriTech Solutions...</div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <i class="fas fa-seedling"></i>AgriTech Solutions
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('home') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('analysis') }}">Soil Analysis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#regional">Regional Crops</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/#satellite">Satellite</a>
+                    </li>
+                    
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            More
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="/#weather">Weather & Irrigation</a></li>
+                            <li><a class="dropdown-item" href="/#pest">Pest Detection</a></li>
+                            <li><a class="dropdown-item" href="/#market">Market Prices</a></li>
+                            <li><a class="dropdown-item" href="/#fertilizer">Fertilizer Calc</a></li>
+                            <li><a class="dropdown-item" href="/#calendar">Crop Calendar</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">Farm Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/#community">Community</a></li>
+                            <li><a class="dropdown-item" href="/#tutorial">Tutorial</a></li>
+                            <li><a class="dropdown-item" href="/#about">About</a></li>
+                        </ul>
+                    </li>
+                    
+                    </ul>
+            </div>
+        </div>
+    </nav>
+    
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <section id="home" class="section active">
+        <div class="hero-section">
+            <div class="container">
+                <h1>Next-Gen Smart Farming Platform</h1>
+                <p class="lead">Leverage AI, IoT, and real-time data to transform your farming operations</p>
+                <a href="{{ url_for('analysis') }}" class="btn btn-light btn-lg">
+                    Get Started <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Innovative Features</h2>
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="innovation-badge">NEW</div>
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/regional/80/80" class="rounded-circle" alt="Regional Crops" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Regional Crops</h4>
+                            <p>Get crop recommendations tailored to specific regions of India based on climate and soil conditions.</p>
+                            <a href="/#regional" class="btn btn-primary">Explore Regions</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/satellite/80/80" class="rounded-circle" alt="Satellite Monitoring" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Satellite Monitoring</h4>
+                            <p>Real-time satellite imagery and NDVI analysis for crop health monitoring.</p>
+                            <a href="/#satellite" class="btn btn-primary">View Satellite</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/weather/80/80" class="rounded-circle" alt="Weather Intelligence" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Weather Intelligence</h4>
+                            <p>Hyperlocal weather forecasts and automated irrigation scheduling.</p>
+                            <a href="/#weather" class="btn btn-primary">Check Weather</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="innovation-badge">AI</div>
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/pest/80/80" class="rounded-circle" alt="Pest Detection" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Pest Detection AI</h4>
+                            <p>Upload images for instant pest and disease identification with treatment recommendations.</p>
+                            <a href="/#pest" class="btn btn-primary">Detect Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/market/80/80" class="rounded-circle" alt="Market Analytics" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Market Analytics</h4>
+                            <p>Real-time crop prices and market trends to optimize your selling strategy.</p>
+                            <a href="/#market" class="btn btn-primary">View Prices</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/fertilizer/80/80" class="rounded-circle" alt="Fertilizer Calculator" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Fertilizer Calculator</h4>
+                            <p>Precise fertilizer recommendations based on soil analysis and crop requirements.</p>
+                            <a href="/#fertilizer" class="btn btn-primary">Calculate</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/irrigation/80/80" class="rounded-circle" alt="Smart Irrigation" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>Smart Irrigation</h4>
+                            <p>IoT sensor integration for automated irrigation based on soil moisture levels.</p>
+                            <a href="/#weather" class="btn btn-primary">Manage</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <img src="https://picsum.photos/seed/chatbot/80/80" class="rounded-circle" alt="AI Assistant" style="width: 80px; height: 80px;">
+                            </div>
+                            <h4>AI Assistant</h4>
+                            <p>Chat with our AI assistant for instant farming advice and crop recommendations.</p>
+                            <button class="btn btn-primary" onclick="toggleChatbot()">Chat Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Live Farm Sensors</h2>
+            <div class="sensor-grid">
+                <div class="sensor-card">
+                    <div class="sensor-icon text-primary">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="sensor-value">24.5°C</div>
+                    <div class="sensor-label">Soil Temperature</div>
+                    <span class="sensor-status status-good"></span>
+                </div>
+                <div class="sensor-card">
+                    <div class="sensor-icon text-info">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="sensor-value">68%</div>
+                    <div class="sensor-label">Soil Moisture</div>
+                    <span class="sensor-status status-good"></span>
+                </div>
+                <div class="sensor-card">
+                    <div class="sensor-icon text-success">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="sensor-value">7.2</div>
+                    <div class="sensor-label">pH Level</div>
+                    <span class="sensor-status status-good"></span>
+                </div>
+                <div class="sensor-card">
+                    <div class="sensor-icon text-warning">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="sensor-value">850 W/m²</div>
+                    <div class="sensor-label">Light Intensity</div>
+                    <span class="sensor-status status-warning"></span>
+                </div>
+                <div class="sensor-card">
+                    <div class="sensor-icon text-danger">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="sensor-value">12 km/h</div>
+                    <div class="sensor-label">Wind Speed</div>
+                    <span class="sensor-status status-good"></span>
+                </div>
+                <div class="sensor-card">
+                    <div class="sensor-icon text-secondary">
+                        <i class="fas fa-compress-arrows-alt"></i>
+                    </div>
+                    <div class="sensor-value">1013 hPa</div>
+                    <div class="sensor-label">Air Pressure</div>
+                    <span class="sensor-status status-good"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="analysis" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Advanced Soil Parameter Analysis</h2>
+            
+            <div class="row">
+                <div class="col-lg-5">
+                    <div class="form-section">
+                        <h4 class="mb-4">Enter Soil Parameters</h4>
+                        
+                        <form id="soilForm" action="{{ url_for('analysis') }}" method="POST">
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>Nitrogen (N)</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="nitrogen" name="n" placeholder="Enter nitrogen value (e.g., 90)" required>
+                            </div>
+                            
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>Phosphorous (P)</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="phosphorus" name="p" placeholder="Enter phosphorous value (e.g., 42)" required>
+                            </div>
+                            
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>Potassium (K)</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="potassium" name="k" placeholder="Enter potassium value (e.g., 43)" required>
+                            </div>
+                        
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>Temperature (°C)</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="temperature" name="temperature" placeholder="Enter temperature (e.g., 20.8)" required>
+                            </div>
+
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>Humidity (%)</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="humidity" name="humidity" placeholder="Enter humidity (e.g., 82)" required>
+                            </div>
+
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>pH Level</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="pH" name="ph" placeholder="Enter pH value (e.g., 6.5)" required>
+                            </div>
+
+                            <div class="parameter-input">
+                                <div class="parameter-label">
+                                    <span>Rainfall (mm)</span>
+                                </div>
+                                <input type="number" step="any" class="form-control" id="rainfall" name="rainfall" placeholder="Enter rainfall (e.g., 202.9)" required>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <span id="analyzeBtnText">Analyze Soil & Recommend Crop</span>
+                                    <span id="analyzeBtnSpinner" class="loading-spinner ms-2" style="display: none;"></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="col-lg-7">
+                    <div class="form-section">
+                        <h4 class="mb-4">Soil Analysis Results</h4>
+
+                        <div id="analysisResults" class="text-center text-muted py-5">
+                            <img src="https://picsum.photos/seed/soil-analysis/150/150" class="rounded mb-3" alt="Soil Analysis" style="width: 150px; height: 150px; object-fit: cover;">
+                            <p>Enter soil parameters and click "Analyze Soil" to save the result to your dashboard.</p>
+                            <p class="small">You must be logged in to save an analysis.</p>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="regional" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Regional Crop Recommendations for India</h2>
+            
+            <div class="form-section mb-4">
+                <h4 class="mb-4">Select Your Region</h4>
+                <div class="state-selector" id="stateSelector">
+                    <div class="state-option active" data-state="punjab" onclick="selectState('punjab')">Punjab</div>
+                    <div class="state-option" data-state="haryana" onclick="selectState('haryana')">Haryana</div>
+                    <div class="state-option" data-state="uttar-pradesh" onclick="selectState('uttar-pradesh')">Uttar Pradesh</div>
+                    <div class="state-option" data-state="madhya-pradesh" onclick="selectState('madhya-pradesh')">Madhya Pradesh</div>
+                    <div class="state-option" data-state="maharashtra" onclick="selectState('maharashtra')">Maharashtra</div>
+                    <div class="state-option" data-state="karnataka" onclick="selectState('karnataka')">Karnataka</div>
+                    <div class="state-option" data-state="tamil-nadu" onclick="selectState('tamil-nadu')">Tamil Nadu</div>
+                    <div class="state-option" data-state="kerala" onclick="selectState('kerala')">Kerala</div>
+                    <div class="state-option" data-state="west-bengal" onclick="selectState('west-bengal')">West Bengal</div>
+                    <div class="state-option" data-state="gujarat" onclick="selectState('gujarat')">Gujarat</div>
+                    <div class="state-option" data-state="rajasthan" onclick="selectState('rajasthan')">Rajasthan</div>
+                    <div class="state-option" data-state="andhra-pradesh" onclick="selectState('andhra-pradesh')">Andhra Pradesh</div>
+                </div>
+            </div>
+            
+            <div id="regionalContent">
+                <div id="punjab-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https_://picsum.photos/seed/punjab/80/80" class="rounded-circle" alt="Punjab" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Punjab</h4>
+                                <p class="mb-0">The breadbasket of India</p>
+                            </div>
+                        </div>
+                        
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">600mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">15-35°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        
+                        <div class="region-stats">
+                            <div class="region-stat">
+                                <div class="region-stat-value">85%</div>
+                                <div class="region-stat-label">Agricultural Land</div>
+                            </div>
+                            <div class="region-stat">
+                                <div class="region-stat-value">4.5</div>
+                                <div class="region-stat-label">Avg Yield (tons/ha)</div>
+                            </div>
+                            <div class="region-stat">
+                                <div class="region-stat-value">2</div>
+                                <div class="region-stat-label">Cropping Seasons</div>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Wheat</div>
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Maize</div>
+                            <div class="crop-chip">Cotton</div>
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Mustard</div>
+                            <div class="crop-chip">Potato</div>
+                            <div class="crop-chip">Sunflower</div>
+                        </div>
+                        
+                        <div class="seasonal-crops">
+                            <h5>Seasonal Crop Calendar</h5>
+                            <div class="seasonal-grid">
+                                <div class="season-card">
+                                    <div class="season-icon">
+                                        <img src="https://picsum.photos/seed/kharif-rice/60/60" class="rounded" alt="Kharif" style="width: 60px; height: 60px;">
+                                    </div>
+                                    <div class="season-title">Kharif (Monsoon)</div>
+                                    <div class="season-crops">Rice, Cotton, Maize, Sugarcane</div>
+                                </div>
+                                <div class="season-card">
+                                    <div class="season-icon">
+                                        <img src="httpsG://picsum.photos/seed/rabi-wheat/60/60" class="rounded" alt="Rabi" style="width: 60px; height: 60px;">
+                                    </div>
+                                    <div class="season-title">Rabi (Winter)</div>
+                                    <div class="season-crops">Wheat, Mustard, Potato, Barley</div>
+                                </div>
+                                <div class="season-card">
+                                    <div class="season-icon">
+                                        <img src="https=" class="rounded" alt="Zaid" style="width: 60px; height: 60px;">
+                                    </div>
+                                    <div class="season-title">Zaid (Summer)</div>
+                                    <div class="season-crops">Moong, Urad, Watermelon, Cucumber</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="haryana-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="httpsG://picsum.photos/seed/haryana/80/80" class="rounded-circle" alt="Haryana" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Haryana</h4>
+                                <p class="mb-0">An agricultural powerhouse</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">450mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">18-40°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <div class="region-stats">
+                            <div class="region-stat">
+                                <div class="region-stat-value">80%</div>
+                                <div class="region-stat-label">Agricultural Land</div>
+                            </div>
+                            <div class="region-stat">
+                                <div class="region-stat-value">3.5</div>
+                                <div class="region-stat-label">Avg Yield (tons/ha)</div>
+                            </div>
+                            <div class="region-stat">
+                                <div class="region-stat-value">2</div>
+                                <div class="region-stat-label">Cropping Seasons</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Wheat</div>
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Mustard</div>
+                            <div class="crop-chip">Cotton</div>
+                            <div class="crop-chip">Bajra</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="uttar-pradesh-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/uttar-pradesh/80/80" class="rounded-circle" alt="Uttar Pradesh" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Uttar Pradesh</h4>
+                                <p class="mb-0">Largest food grain producer</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">1000mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">15-42°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Wheat</div>
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Pulses</div>
+                            <div class="crop-chip">Potato</div>
+                            <div class="crop-chip">Mango</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="madhya-pradesh-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/madhya-pradesh/80/80" class="rounded-circle" alt="Madhya Pradesh" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Madhya Pradesh</h4>
+                                <p class="mb-0">The "Soybean State"</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Black Soil</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">1100mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">20-40°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Soybean</div>
+                            <div class="crop-chip">Wheat</div>
+                            <div class="crop-chip">Pulses (Gram)</div>
+                            <div class="crop-chip">Maize</div>
+                            <div class="crop-chip">Cotton</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="maharashtra-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/maharashtra/80/80" class="rounded-circle" alt="Maharashtra" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Maharashtra</h4>
+                                <p class="mb-0">Major cash crop producer</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Black (Regur)</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">1200mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">22-38°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Cotton</div>
+                            <div class="crop-chip">Soybean</div>
+                            <div class="crop-chip">Oranges</div>
+                            <div class="crop-chip">Grapes</div>
+                            <div class="crop-chip">Onion</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="karnataka-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/karnataka/80/80" class="rounded-circle" alt="Karnataka" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Karnataka</h4>
+                                <p class="mb-0">Leader in coffee production</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Red Loam</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">1150mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">20-35°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Coffee</div>
+                            <div class="crop-chip">Ragi</div>
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Maize</div>
+                            <div class="crop-chip">Sunflower</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tamil-nadu-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/tamil-nadu/80/80" class="rounded-circle" alt="Tamil Nadu" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Tamil Nadu</h4>
+                                <p class="mb-0">Horticulture and plantation hub</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Red & Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">950mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">25-40°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Coconut</div>
+                            <div class="crop-chip">Banana</div>
+                            <div class="crop-chip">Tea</div>
+                            <div class="crop-chip">Groundnut</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="kerala-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/kerala/80/80" class="rounded-circle" alt="Kerala" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Kerala</h4>
+                                <p class="mb-0">"Spice Garden of India"</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Laterite</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">3000mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">22-34°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Coconut</div>
+                            <div class="crop-chip">Rubber</div>
+                            <div class="crop-chip">Pepper</div>
+                            <div class="crop-chip">Cardamom</div>
+                            <div class="crop-chip">Tea</div>
+                            <div class="crop-chip">Rice</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="west-bengal-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/west-bengal/80/80" class="rounded-circle" alt="West Bengal" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>West Bengal</h4>
+                                <p class="mb-0">Top rice and jute producer</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">1750mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">20-38°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Jute</div>
+                            <div class="crop-chip">Potato</div>
+                            <div class="crop-chip">Tea</div>
+                            <div class="crop-chip">Mustard</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gujarat-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/gujarat/80/80" class="rounded-circle" alt="Gujarat" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Gujarat</h4>
+                                <p class="mb-0">Major cotton and groundnut state</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Black & Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">900mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">25-42°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Cotton</div>
+                            <div class="crop-chip">Groundnut</div>
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Castor</div>
+                            <div class="crop-chip">Wheat</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="rajasthan-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/rajasthan/80/80" class="rounded-circle" alt="Rajasthan" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Rajasthan</h4>
+                                <p class="mb-0">Largest producer of mustard & bajra</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Sandy (Arid)</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">575mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">22-45°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Mustard</div>
+                            <div class="crop-chip">Bajra (Pearl Millet)</div>
+                            <div class="crop-chip">Wheat</div>
+                            <div class="crop-chip">Pulses</div>
+                            <div class="crop-chip">Coriander</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="andhra-pradesh-content" class="region-content">
+                    <div class="region-card">
+                        <div class="region-header">
+                            <div class="region-icon">
+                                <img src="https://picsum.photos/seed/andhra-pradesh/80/80" class="rounded-circle" alt="Andhra Pradesh" style="width: 80px; height: 80px;">
+                            </div>
+                            <div class="region-info">
+                                <h4>Andhra Pradesh</h4>
+                                <p class="mb-0">"Rice Bowl of India"</p>
+                            </div>
+                        </div>
+                        <div class="region-details">
+                            <div class="region-detail">
+                                <div class="region-detail-value">Red & Alluvial</div>
+                                <div class="region-detail-label">Soil Type</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">950mm</div>
+                                <div class="region-detail-label">Annual Rainfall</div>
+                            </div>
+                            <div class="region-detail">
+                                <div class="region-detail-value">25-42°C</div>
+                                <div class="region-detail-label">Temperature Range</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-3">Recommended Crops</h5>
+                        <div class="crop-recommendations">
+                            <div class="crop-chip">Rice</div>
+                            <div class="crop-chip">Groundnut</div>
+                            <div class="crop-chip">Cotton</div>
+                            <div class="crop-chip">Sugarcane</div>
+                            <div class="crop-chip">Chilli</div>
+                            <div class="crop-chip">Mango</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="form-section mt-4">
+                <h4 class="mb-4">India Agricultural Map</h4>
+                <div id="indiaMap"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="satellite" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Satellite Farm Monitoring</h2>
+            
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="dashboard-card">
+                        <h4 class="mb-4">Satellite View - NDVI Analysis</h4>
+                        <div id="satelliteMap" style="height: 500px; border-radius: 10px;"></div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <div class="dashboard-card">
+                        <h5 class="mb-3">Farm Health Overview</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="healthChart"></canvas>
+                        </div>
+                        <hr>
+                        <h5 class="mb-3">Yield Prediction</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="yieldChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                     <div class="dashboard-card mt-4">
+                        <h5 class="mb-3">Alerts & Notifications</h5>
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Stress Detected:</strong> Low NDVI values detected in Zone C. Check for irrigation or pest issues.
+                        </div>
+                        <div class="alert alert-success" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>All Good:</strong> Zones A and B show high, uniform crop health.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="weather" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Weather & Smart Irrigation</h2>
+            
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="weather-widget">
+                        <div class="weather-main">
+                            <div>
+                                <div class="weather-temp">24°C</div>
+                                <div>Partly Cloudy</div>
+                            </div>
+                            <div class="weather-icon">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+                        </div>
+                        <div class="weather-details">
+                            <div class="weather-detail">
+                                <div class="weather-detail-value">65%</div>
+                                <div>Humidity</div>
+                            </div>
+                            <div class="weather-detail">
+                                <div class="weather-detail-value">12 km/h</div>
+                                <div>Wind</div>
+                            </div>
+                            <div class="weather-detail">
+                                <div class="weather-detail-value">1013 hPa</div>
+                                <div>Pressure</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h5 class="mb-3">7-Day Forecast</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Weather</th>
+                                        <th>High/Low</th>
+                                        <th>Rain</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Mon</td>
+                                        <td><i class="fas fa-sun text-warning"></i></td>
+                                        <td>28°/18°</td>
+                                        <td>0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tue</td>
+                                        <td><i class="fas fa-cloud-sun text-info"></i></td>
+                                        <td>26°/17°</td>
+                                        <td>10%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Wed</td>
+                                        <td><i class="fas fa-cloud text-secondary"></i></td>
+                                        <td>24°/16°</td>
+                                        <td>30%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Thu</td>
+                                        <td><i class="fas fa-cloud-rain text-primary"></i></td>
+                                        <td>22°/15°</td>
+                                        <td>80%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Fri</td>
+                                        <td><i class="fas fa-cloud-rain text-primary"></i></td>
+                                        <td>21°/14°</td>
+                                        <td>70%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sat</td>
+                                        <td><i class="fas fa-cloud-sun text-info"></i></td>
+                                        <td>25°/16°</td>
+                                        <td>20%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sun</td>
+                                        <td><i class="fas fa-sun text-warning"></i></td>
+                                        <td>27°/17°</td>
+                                        <td>5%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-8 mb-4">
+                    <div class="form-section">
+                        <h4 class="mb-4">Farm Map & Irrigation Zones</h4>
+                        <div id="farmMap"></div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h5>Irrigation Schedule</h5>
+                                <div class="irrigation-schedule">
+                                    <div class="schedule-item">
+                                        <div>
+                                            <div class="schedule-time">Today, 6:00 AM</div>
+                                            <div>Zone A - Wheat Field</div>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-success">Completed</span>
+                                        </div>
+                                    </div>
+                                    <div class="schedule-item">
+                                        <div>
+                                            <div class="schedule-time">Today, 6:30 AM</div>
+                                            <div>Zone B - Corn Field</div>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-success">Completed</span>
+                                        </div>
+                                    </div>
+                                    <div class="schedule-item">
+                                        <div>
+                                            <div class="schedule-time">Tomorrow, 6:00 AM</div>
+                                            <div>Zone C - Soybean Field</div>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-warning">Scheduled</span>
+                                        </div>
+                                    </div>
+                                    <div class="schedule-item">
+                                        <div>
+                                            <div class="schedule-time">Tomorrow, 6:30 AM</div>
+                                            <div>Zone D - Vegetable Garden</div>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-warning">Scheduled</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5>Soil Moisture Levels</h5>
+                                <div class="chart-container">
+                                    <canvas id="moistureChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pest" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">AI-Powered Pest & Disease Detection</h2>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="form-section">
+                        <h4 class="mb-4">Upload Plant Image</h4>
+                        <div class="pest-detection-area" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <h5>Drag & Drop Image Here</h5>
+                            <p class="text-muted">or click to browse</p>
+                            <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                            <button class="btn btn-primary" onclick="document.getElementById('imageUpload').click()">
+                                Choose Image
+                            </button>
+                        </div>
+                        
+                        <div id="imagePreview" style="display: none; margin-top: 20px;">
+                            <img id="previewImg" class="img-fluid rounded" alt="Preview">
+                        </div>
+                        
+                        <button class="btn btn-success w-100 mt-3" id="analyzeImageBtn" style="display: none;">
+                            Analyze Image
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="pest-result" id="pestResult">
+                        <h4 class="mb-3">Detection Results</h4>
+                        <div class="alert alert-info">
+                            <p class="mb-0">This feature is coming soon! We are training our AI model.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h5 class="mb-3">Common Pests & Diseases</h5>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <div class="card">
+                                    <img src="https://picsum.photos/seed/aphids/200/150.jpg" class="card-img-top" alt="Aphids">
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title mb-1">Aphids</h6>
+                                        <small class="text-muted">Sucking insects</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="card">
+                                    <img src="https://picsum.photos/seed/blight/200/150.jpg" class="card-img-top" alt="Blight">
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title mb-1">Blight</h6>
+                                        <small class="text-muted">Fungal disease</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="card">
+                                    <img src="https_://picsum.photos/seed/caterpillar/200/150.jpg" class="card-img-top" alt="Caterpillars">
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title mb-1">Caterpillars</h6>
+                                        <small class="text-muted">Leaf eaters</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="card">
+                                    <img src="https://picsum.photos/seed/rust/200/150.jpg" class="card-img-top" alt="Rust">
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title mb-1">Rust</h6>
+                                        <small class="text-muted">Fungal infection</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="market" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Real-Time Market Prices</h2>
+            
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="form-section">
+                        <h4 class="mb-4">Crop Price Trends</h4>
+                        <div class="chart-container" style="height: 400px;">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <div class="form-section">
+                        <h4 class="mb-4">Current Prices</h4>
+                        
+                        <div class="price-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Wheat</h5>
+                                    <small class="text-muted">Per bushel</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 mb-0">₹7.85</div>
+                                    <small class="price-change price-up">
+                                        <i class="fas fa-arrow-up"></i> 2.3%
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="price-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Corn</h5>
+                                    <small class="text-muted">Per bushel</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 mb-0">₹6.42</div>
+                                    <small class="price-change price-down">
+                                        <i class="fas fa-arrow-down"></i> 1.2%
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="price-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Soybeans</h5>
+                                    <small class="text-muted">Per bushel</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 mb-0">₹14.28</div>
+                                    <small class="price-change price-up">
+                                        <i class="fas fa-arrow-up"></i> 3.7%
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="price-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Rice</h5>
+                                    <small class="text-muted">Per cwt</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 mb-0">₹16.50</div>
+                                    <small class="price-change price-up">
+                                        <i class="fas fa-arrow-up"></i> 0.8%
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="price-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Potatoes</h5>
+                                    <small class="text-muted">Per cwt</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="h4 mb-0">₹10.25</div>
+                                    <small class="price-change price-down">
+                                        <i class="fas fa-arrow-down"></i> 0.5%
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h5 class="mb-3">Market News</h5>
+                        <div class="list-group">
+                            <a href="#" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Wheat prices surge due to global demand</h6>
+                                    <small>2 hours ago</small>
+                                </div>
+                                <p class="mb-1">Global wheat prices have increased by 15% this month...</p>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">New export agreements boost soybean market</h6>
+                                    <small>5 hours ago</small>
+                                </div>
+                                <p class="mb-1">Recent trade deals have opened new markets for soybean farmers...</p>
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Weather conditions affect corn harvest</h6>
+                                    <small>1 day ago</small>
+                                </div>
+                                <p class="mb-1">Unusual weather patterns are impacting corn yields...</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="fertilizer" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Smart Fertilizer Calculator</h2>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="form-section">
+                        <h4 class="mb-4">Calculate Fertilizer Requirements</h4>
+                        <div id="fertilizerForm">
+                            <div class="mb-3">
+                                <label class="form-label">Select Crop</label>
+                                <select class="form-select" id="cropSelect">
+                                    <option value="">Choose a crop...</option>
+                                    <option value="wheat">Wheat</option>
+                                    <option value="corn">Corn</option>
+                                    <option value="rice">Rice</option>
+                                    <option value="soybeans">Soybeans</option>
+                                    <option value="potatoes">Potatoes</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Field Size (acres)</label>
+                                <input type="number" class="form-control" id="fieldSize" min="0.1" step="0.1" placeholder="Enter field size">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Target Yield (tons/acre)</label>
+                                <input type="number" class="form-control" id="targetYield" min="0" step="0.1" placeholder="Enter target yield">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Current Soil Nutrient Levels</label>
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <input type="number" class="form-control" placeholder="Nitrogen (mg/kg)" id="currentNitrogen">
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <input type="number" class="form-control" placeholder="Phosphorus (mg/kg)" id="currentPhosphorus">
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <input type="number" class="form-control" placeholder="Potassium (mg/kg)" id="currentPotassium">
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <input type="number" class="form-control" placeholder="Organic Matter (%)" id="currentOrganic">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Fertilizer Type</label>
+                                <select class="form-select" id="fertilizerType">
+                                    <option value="organic">Organic</option>
+                                    <option value="synthetic">Synthetic</option>
+                                    <option value="mixed">Mixed</option>
+                                </select>
+                            </div>
+                            
+                            <button type="button" class="btn btn-primary w-100">
+                                Calculate Fertilizer Needs
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="fertilizer-result" id="fertilizerResult">
+                        <h4 class="mb-4">Fertilizer Recommendations</h4>
+                        
+                        <div class="text-center mb-3">
+                            <img src="https://picsum.photos/seed/fertilizer-calc/120/120" class="rounded" alt="Fertilizer" style="width: 120px; height: 120px; object-fit: cover;">
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h5>Summary</h5>
+                            <p>Based on your soil analysis and crop requirements, here are the recommended fertilizer applications:</p>
+                        </div>
+                        
+                        <h5>Nutrient Requirements</h5>
+                        <div class="fertilizer-item">
+                            <span>Nitrogen (N)</span>
+                            <span class="fw-bold">120 kg/acre</span>
+                        </div>
+                        <div class="fertilizer-item">
+                            <span>Phosphorus (P)</span>
+                            <span class="fw-bold">60 kg/acre</span>
+                        </div>
+                        <div class="fertilizer-item">
+                            <span>Potassium (K)</span>
+                            <span class="fw-bold">80 kg/acre</span>
+                        </div>
+                        
+                        <h5 class="mt-4">Application Schedule</h5>
+                        <ul>
+                            <li><strong>Basal Application:</strong> 50% at planting</li>
+                            <li><strong>Top Dressing:</strong> 30% at tillering stage</li>
+                            <li><strong>Final Application:</strong> 20% at flowering stage</li>
+                        </ul>
+                        
+                        <h5 class="mt-4">Cost Estimate</h5>
+                        <div class="fertilizer-item">
+                            <span>Total Fertilizer Cost</span>
+                            <span class="fw-bold text-success">$450</span>
+                        </div>
+                        <div class="fertilizer-item">
+                            <span>Expected Yield Increase</span>
+                            <span class="fw-bold text-success">+25%</span>
+                        </div>
+                        <div class="fertilizer-item">
+                            <span>ROI</span>
+                            <span class="fw-bold text-success">3.5x</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section mt-4">
+                        <h5 class="mb-3">Fertilizer Types Comparison</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>N-P-K</th>
+                                        <th>Release Rate</th>
+                                        <th>Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Urea</td>
+                                        <td>46-0-0</td>
+                                        <td>Fast</td>
+                                        <td>$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>DAP</td>
+                                        <td>18-46-0</td>
+                                        <td>Medium</td>
+                                        <td>$$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>MOP</td>
+                                        <td>0-0-60</td>
+                                        <td>Fast</td>
+                                        <td>$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Compost</td>
+                                        <td>2-1-1</td>
+                                        <td>Slow</td>
+                                        <td>$$$</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="calendar" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Interactive Crop Calendar</h2>
+            
+            <div class="row">
+                <div class="col-lg-9 mb-4">
+                    <div id="cropCalendar"></div>
+                </div>
+                
+                <div class="col-lg-3 mb-4">
+                    <div class="form-section">
+                        <h5 class="mb-3">Upcoming Activities</h5>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Wheat Planting</h6>
+                                    <small>Oct 15</small>
+                                </div>
+                                <p class="mb-1 small">Prepare fields for winter wheat</p>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Corn Harvest</h6>
+                                    <small>Oct 20</small>
+                                </div>
+                                <p class="mb-1 small">Harvest mature corn crops</p>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Soil Testing</h6>
+                                    <small>Nov 1</small>
+                                </div>
+                                <p class="mb-1 small">Post-harvest soil analysis</p>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Cover Cropping</h6>
+                                    <small>Nov 15</small>
+                                </div>
+                                <p class="mb-1 small">Plant winter cover crops</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section mt-4">
+                        <h5 class="mb-3">Seasonal Guide</h5>
+                        <div class="accordion" id="seasonalAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#spring">
+                                        Spring (Mar-May)
+                                    </button>
+                                </h2>
+                                <div id="spring" class="accordion-collapse collapse show" data-bs-parent="#seasonalAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>Plant summer crops</li>
+                                            <li>Apply pre-emergent herbicides</li>
+                                            <li>Monitor soil temperature</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#summer">
+                                        Summer (Jun-Aug)
+                                    </button>
+                                </h2>
+                                <div id="summer" class="accordion-collapse collapse" data-bs-parent="#seasonalAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>Irrigation management</li>
+                                            <li>Pest monitoring</li>
+                                            <li>Early harvest preparation</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fall">
+                                        Fall (Sep-Nov)
+                                    </button>
+                                </h2>
+                                <div id="fall" class="accordion-collapse collapse" data-bs-parent="#seasonalAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>Main harvest season</li>
+                                            <li>Winter crop planting</li>
+                                            <li>Soil amendment</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#winter">
+                                        Winter (Dec-Feb)
+                                    </button>
+                                </h2>
+                                <div id="winter" class="accordion-collapse collapse" data-bs-parent="#seasonalAccordion">
+                                    <div class="accordion-body">
+                                        <ul>
+                                            <li>Equipment maintenance</li>
+                                            <li>Planning for next season</li>
+                                            <li>Cover crop management</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard" class="section">
+        <div class="container my-5">
+            <div class="alert alert-info">
+                Please <a href="{{ url_for('login') }}">log in</a> to see your personalized dashboard.
+            </div>
+            
+            <h2 class="text-center mb-5">Farm Management Dashboard (Demo)</h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="dashboard-card dashboard-stat">
+                        <div class="stat-value">125</div>
+                        <div class="stat-label">Acres Farmed</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="dashboard-card dashboard-stat">
+                        <div class="stat-value">4.2</div>
+                        <div class="stat-label">Tons/Acre Yield</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="dashboard-card dashboard-stat">
+                        <div class="stat-value">$48,500</div>
+                        <div class="stat-label">Revenue</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="dashboard-card dashboard-stat">
+                        <div class="stat-value">92%</div>
+                        <div class="stat-label">Efficiency</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="community" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Farming Community</h2>
+            
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="form-section mb-4">
+                        <h4 class="mb-4">Create New Post</h4>
+                        <form>
+                            <div class="mb-3">
+                                <input type="text" class="form-control" placeholder="Post title...">
+                            </div>
+                            <div class="mb-3">
+                                <textarea class="form-control" rows="4" placeholder="Share your experience or ask a question..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <select class="form-select">
+                                    <option>Select category...</option>
+                                    <option>Crop Diseases</option>
+                                    <option>Pest Control</option>
+                                    <option>Soil Management</option>
+                                    <option>Equipment</option>
+                                    <option>Market Trends</option>
+                                    <option>General</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Post</button>
+                        </form>
+                    </div>
+                    
+                    <h4 class="mb-4">Recent Discussions</h4>
+                    
+                    <div class="forum-post">
+                        <div class="forum-header">
+                            <img src="https://picsum.photos/seed/user1/40/40.jpg" class="forum-avatar" alt="User">
+                            <div class="forum-meta">
+                                <div class="forum-author">John Farmer</div>
+                                <div class="forum-time">2 hours ago</div>
+                            </div>
+                        </div>
+                        <h5>Best practices for organic wheat farming?</h5>
+                        <p>I'm transitioning to organic farming and would love to hear from experienced organic wheat farmers. What are your biggest challenges and successes?</p>
+                        <div class="forum-actions">
+                            <span class="forum-action"><i class="fas fa-thumbs-up"></i> 24</span>
+                            <span class="forum-action"><i class="fas fa-comment"></i> 12 replies</span>
+                            <span class="forum-action"><i class="fas fa-share"></i> Share</span>
+                        </div>
+                    </div>
+                    
+                    <div class="forum-post">
+                        <div class="forum-header">
+                            <img src="https://picsum.photos/seed/user2/40/40.jpg" class="forum-avatar" alt="User">
+                            <div class="forum-meta">
+                                <div class="forum-author">Maria Garcia</div>
+                                <div class="forum-time">5 hours ago</div>
+                            </div>
+                        </div>
+                        <h5>New pest alert: Armyworms in corn fields</h5>
+                        <p>Just spotted armyworms in my corn field. Has anyone else seen this? What treatments are working for you?</p>
+                        <div class="forum-actions">
+                            <span class="forum-action"><i class="fas fa-thumbs-up"></i> 18</span>
+                            <span class="forum-action"><i class="fas fa-comment"></i> 8 replies</span>
+                            <span class="forum-action"><i class="fas fa-share"></i> Share</span>
+                        </div>
+                    </div>
+                    
+                    <div class="forum-post">
+                        <div class="forum-header">
+                            <img src="httpsG://picsum.photos/seed/user3/40/40.jpg" class="forum-avatar" alt="User">
+                            <div class="forum-meta">
+                                <div class="forum-author">Robert Chen</div>
+                                <div class="forum-time">1 day ago</div>
+                            </div>
+                        </div>
+                        <h5>Success story: Drip irrigation increased my yield by 40%</h5>
+                        <p>After installing drip irrigation last season, my tomato yield increased dramatically. Here's what I learned...</p>
+                        <div class="forum-actions">
+                            <span class="forum-action"><i class="fas fa-thumbs-up"></i> 45</span>
+                            <span class="forum-action"><i class="fas fa-comment"></i> 23 replies</span>
+                            <span class="forum-action"><i class="fas fa-share"></i> Share</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <div class="form-section">
+                        <h5 class="mb-3">Expert Panel</h5>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://picsum.photos/seed/expert1/50/50.jpg" class="rounded-circle me-3" alt="Expert">
+                                    <div>
+                                        <h6 class="mb-0">Dr. Sarah Johnson</h6>
+                                        <small class="text-muted">Soil Science Expert</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://picsum.photos/seed/expert2/50/50.jpg" class="rounded-circle me-3" alt="Expert">
+                                    <div>
+                                        <h6 class="mb-0">Michael Brown</h6>
+                                        <small class="text-muted">Crop Disease Specialist</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://picsum.photos/seed/expert3/50/50.jpg" class="rounded-circle me-3" alt="Expert">
+                                    <div>
+                                        <h6 class="mb-0">Lisa Wang</h6>
+                                        <small class="text-muted">Irrigation Systems</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section mt-4">
+                        <h5 class="mb-3">Popular Topics</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-primary">Sustainable Farming</span>
+                            <span class="badge bg-secondary">Organic Methods</span>
+                            <span class="badge bg-success">Crop Rotation</span>
+                            <span class="badge bg-info">Water Conservation</span>
+                            <span class="badge bg-warning">Pest Management</span>
+                            <span class="badge bg-danger">Soil Health</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section mt-4">
+                        <h5 class="mb-3">Community Stats</h5>
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="h4 text-primary">2,456</div>
+                                <div class="small text-muted">Members</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="h4 text-success">1,234</div>
+                                <div class="small text-muted">Posts</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h4 text-info">5,678</div>
+                                <div class="small text-muted">Comments</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h4 text-warning">89%</div>
+                                <div class="small text-muted">Satisfaction</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tutorial" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">Getting Started Tutorial</h2>
+            
+            <div class="tutorial-section">
+                <h4 class="mb-4">How to Use AgriTech Solutions</h4>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Create Your Farm Profile</div>
+                        <p>Start by setting up your farm profile with details about your location, farm size, and current crops. This information helps us provide personalized recommendations.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Analyze Your Soil</div>
+                        <p>Use our soil analysis tool to test your soil parameters. Enter the values from your soil test or use our integrated sensor data for real-time analysis.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Get Crop Recommendations</div>
+                        <p>Based on your soil analysis and regional climate data, we'll recommend the best crops for your farm along with cultivation guidelines.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">Monitor Weather & Irrigation</div>
+                        <p>Track weather forecasts and manage your irrigation schedule based on real-time soil moisture data and weather predictions.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <div class="step-title">Detect Pests & Diseases</div>
+                        <p>Upload images of your crops to our AI-powered pest detection system for instant identification and treatment recommendations.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <div class="step-title">Track Market Prices</div>
+                        <p>Stay updated with real-time market prices for your crops to make informed selling decisions and maximize your profits.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">7</div>
+                    <div class="step-content">
+                        <div class="step-title">Calculate Fertilizer Needs</div>
+                        <p>Use our fertilizer calculator to determine the exact nutrient requirements for your crops based on soil analysis and yield goals.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">8</div>
+                    <div class="step-content">
+                        <div class="step-title">Plan with Crop Calendar</div>
+                        <p>Organize your farming activities with our interactive crop calendar, which provides seasonal guidance and important dates.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">9</div>
+                    <div class="step-content">
+                        <div class="step-title">Monitor with Dashboard</div>
+                        <p>Get a comprehensive overview of your farm with our dashboard, which displays key metrics, satellite imagery, and alerts.</p>
+                    </div>
+                </div>
+                
+                <div class="tutorial-step">
+                    <div class="step-number">10</div>
+                    <div class="step-content">
+                        <div class="step-title">Connect with Community</div>
+                        <p>Join our farming community to share experiences, ask questions, and learn from other farmers and agricultural experts.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-lg">
+                    Start Using AgriTech Solutions <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <div class="container my-5">
+            <h2 class="text-center mb-5">About AgriTech Solutions</h2>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body p-4">
+                            <h4>Our Mission</h4>
+                            <p>At AgriTech Solutions, we're revolutionizing agriculture through cutting-edge technology. Our mission is to empower farmers worldwide with AI-driven insights, real-time data, and innovative tools to maximize productivity while promoting sustainable farming practices.</p>
+                            <p>We believe that the future of farming lies in the intelligent integration of technology and traditional agricultural knowledge, creating a harmonious balance that benefits both farmers and the environment.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card feature-card">
+                        <div class="card-body p-4">
+                            <h4>Our Technology</h4>
+                            <p>Our platform leverages advanced machine learning algorithms, satellite imagery, IoT sensors, and real-time weather data to provide comprehensive farming solutions. Our AI models are continuously trained on global agricultural datasets, ensuring accurate and relevant recommendations for farmers in any region.</p>
+                            <p>We integrate seamlessly with existing farm equipment and systems, making adoption easy and cost-effective for farms of all sizes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-md-12">
+                    <h3 class="mb-4">Our Innovation Lab</h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card feature-card">
+                                <div class="card-body text-center p-4">
+                                    <div class="feature-icon">
+                                        <img src="https://picsum.photos/seed/ai-research/80/80" class="rounded-circle" alt="AI Research" style="width: 80px; height: 80px;">
+                                    </div>
+                                    <h5>AI Research</h5>
+                                    <p>Our AI research team develops cutting-edge algorithms for crop prediction, disease detection, and yield optimization.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card feature-card">
+                                <div class="card-body text-center p-4">
+                                    <div class="feature-icon">
+                                        <img src="https://picsum.photos/seed/remote-sensing/80/80" class="rounded-circle" alt="Remote Sensing" style="width: 80px; height: 80px;">
+                                    </div>
+                                    <h5>Remote Sensing</h5>
+                                    <p>We utilize satellite and drone imagery to monitor crop health, soil conditions, and farm operations in real-time.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="card feature-card">
+                                <div class="card-body text-center p-4">
+                                    <div class="feature-icon">
+                                        <img src="httpsS://picsum.photos/seed/automation-robot/80/80" class="rounded-circle" alt="Automation" style="width: 80px; height: 80px;">
+                                    </div>
+                                    <h5>Automation</h5>
+                                    <p>Our automation solutions include smart irrigation, precision farming equipment, and autonomous farm vehicles.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-md-12">
+                    <h3 class="mb-4">Our Impact</h3>
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-4">
+                            <div class="h1 text-primary">50K+</div>
+                            <div>Farmers Served</div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="h1 text-success">2M+</div>
+                            <div>Acres Monitored</div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="h1 text-info">30%</div>
+                            <div>Average Yield Increase</div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="h1 text-warning">25%</div>
+                            <div>Water Savings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <h5 class="mb-0">AI Farming Assistant</h5>
+            <button class="btn btn-sm btn-light" onclick="toggleChatbot()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    Hello! I'm your AI farming assistant. I can help you with soil analysis, crop recommendations, weather forecasts, and more. How can I assist you today?
+                </div>
+            </div>
+            <div class="quick-actions">
+                <div class="quick-action" onclick="handleQuickAction('soil')">Analyze Soil</div>
+                <div class="quick-action" onclick="handleQuickAction('crops')">Crop Advice</div>
+                <div class="quick-action" onclick="handleQuickAction('weather')">Weather Info</div>
+                <div class="quick-action" onclick="handleQuickAction('pests')">Pest Control</div>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your message..." onkeypress="handleChatbotKeyPress(event)">
+            <button onclick="sendChatbotMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()">
+        <i class="fas fa-comments"></i>
+    </div>
+    
+    <div class="mobile-toggle" id="mobileToggle" onclick="toggleMobileView()">
+        <i class="fas fa-mobile-alt"></i>
+    </div>
+    
+    <div class="fab" id="helpFab" onclick="showSection('tutorial')">
+        <i class="fas fa-question"></i>
+    </div>
+
+    <section id="login" class="section">
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="form-section">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-seedling fa-3x text-success"></i>
+                            <h2 class="mt-3">Welcome Back</h2>
+                            <p class="text-muted">Sign in to your AgriTech account</p>
+                        </div>
+                        
+                        <form id="loginForm" action="{{ url_for('login') }}" method="POST">
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="loginEmail" name="loginEmail" placeholder="Enter your email" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="loginPassword" name="loginPassword" placeholder="Enter your password" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('loginPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe">
+                                <label class="form-check-label" for="rememberMe">Remember me</label>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mb-3">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                                </button>
+                            </div>
+                            
+                            <div class="text-center mb-3">
+                                <a href="#" class="text-decoration-none">Forgot Password?</a>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="d-grid gap-2 mb-2">
+                                <button type="button" class="btn btn-outline-danger">
+                                    <i class="fab fa-google me-2"></i>Sign in with Google
+                                </button>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mb-3">
+                                <button type="button" class="btn btn-outline-primary">
+                                    <i class="fab fa-facebook me-2"></i>Sign in with Facebook
+                                </button>
+                            </div>
+                            
+                            <div class="text-center">
+                                <p class="mb-0">Don't have an account? 
+                                    <a href="{{ url_for('signup') }}" class="text-decoration-none fw-bold">Sign Up</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="signup" class="section">
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="form-section">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-seedling fa-3x text-success"></i>
+                            <h2 class="mt-3">Create Your Account</h2>
+                            <p class="text-muted">Join thousands of farmers using AgriTech Solutions</p>
+                        </div>
+                        
+                        <form id="signupForm" action="{{ url_for('signup') }}" method="POST">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" class="form-control" id="firstName" name="firstName" placeholder="Enter first name">
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Enter last name">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="signupEmail" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="signupEmail" name="signupEmail" placeholder="Enter your email" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="phoneNumber" class="form-label">Phone Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input type="tel" class="form-control" id="phoneNumber" name="phoneNumber" placeholder="Enter phone number">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="signupPassword" class="form-label">Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                        <input type="password" class="form-control" id="signupPassword" name="signupPassword" placeholder="Create password" required>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('signupPassword')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">Minimum 8 characters</small>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm password" required>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="farmName" class="form-label">Farm Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-tractor"></i></span>
+                                    <input type="text" class="form-control" id="farmName" name="farmName" placeholder="Enter your farm name">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="farmSize" class="form-label">Farm Size (acres)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-chart-area"></i></span>
+                                        <input type="number" class="form-control" id="farmSize" name="farmSize" placeholder="Enter farm size">
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="farmType" class="form-label">Farm Type</label>
+                                    <select class="form-select" id="farmType" name="farmType">
+                                        <option value="">Select farm type...</option>
+                                        <option value="crop">Crop Farming</option>
+                                        <option value="dairy">Dairy Farming</option>
+                                        <option value="livestock">Livestock Farming</option>
+                                        <option value="poultry">Poultry Farming</option>
+                                        <option value="mixed">Mixed Farming</option>
+                                        <option value="organic">Organic Farming</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="location" class="form-label">Location</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                    <input type="text" class="form-control" id="location" name="location" placeholder="City, State">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="state" class="form-label">State</label>
+                                <select class="form-select" id="state" name="state">
+                                    <option value="">Select state...</option>
+                                    <option value="punjab">Punjab</option>
+                                    <option value="haryana">Haryana</option>
+                                    <option value="uttar-pradesh">Uttar Pradesh</option>
+                                    <option value="madhya-pradesh">Madhya Pradesh</option>
+                                    <option value="maharashtra">Maharashtra</option>
+                                    <option value="karnataka">Karnataka</option>
+                                    <option value="tamil-nadu">Tamil Nadu</option>
+                                    <option value="kerala">Kerala</option>
+                                    <option value="west-bengal">West Bengal</option>
+                                    <option value="gujarat">Gujarat</option>
+                                    <option value="rajasthan">Rajasthan</option>
+                                    <option value="andhra-pradesh">Andhra Pradesh</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="primaryCrops" class="form-label">Primary Crops</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-wheat-awn"></i></span>
+                                    <input type="text" class="form-control" id="primaryCrops" name="primaryCrops" placeholder="e.g., Wheat, Rice, Cotton">
+                                </div>
+                                <small class="form-text text-muted">Separate multiple crops with commas</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="experience" class="form-label">Farming Experience</label>
+                                <select class="form-select" id="experience" name="experience">
+                                    <option value="">Select experience...</option>
+                                    <option value="beginner">Beginner (0-2 years)</option>
+                                    <option value="intermediate">Intermediate (3-5 years)</option>
+                                    <option value="experienced">Experienced (6-10 years)</option>
+                                    <option value="expert">Expert (10+ years)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="termsConditions" required>
+                                <label class="form-check-label" for="termsConditions">
+                                    I agree to the <a href="#" class="text-decoration-none">Terms and Conditions</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="newsletter">
+                                <label class="form-check-label" for="newsletter">
+                                    Subscribe to newsletter for farming tips and updates
+                                </label>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mb-3">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-user-plus me-2"></i>Create Account
+                                </button>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="d-grid gap-2 mb-2">
+                                <button type="button" class="btn btn-outline-danger">
+                                    <i class="fab fa-google me-2"></i>Sign up with Google
+                                </button>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mb-3">
+                                <button type="button" class="btn btn-outline-primary">
+                                    <i class="fab fa-facebook me-2"></i>Sign up with Facebook
+                                </button>
+                            </div>
+                            
+                            <div class="text-center">
+                                <p class="mb-0">Already have an account? 
+                                    <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold">Sign In</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="user-dashboard" class="section">
+        <div class="container my-5">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2>My Dashboard</h2>
+                            {% if current_user.is_authenticated %}
+                                <p class="text-muted mb-0">Welcome back, {{ current_user.name }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-section">
+                        <ul class="nav nav-tabs mb-4" id="activityTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-activities" type="button">
+                                    <i class="fas fa-list me-2"></i>All Activities
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="activityTabContent">
+                            <div class="tab-pane fade show active" id="all-activities" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Activity Type</th>
+                                                <th>Details</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% if analyses %}
+                                                {% for analysis in analyses %}
+                                                <tr>
+                                                    <td>{{ analysis.id }}</td>
+                                                    <td>
+                                                        <span class="badge bg-primary">
+                                                            <i class="fas fa-flask me-1"></i>Soil Analysis
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        Result: <strong>{{ analysis.result }}</strong> 
+                                                        <small class="text-muted">(N:{{ analysis.n }}, P:{{ analysis.p }}, K:{{ analysis.k }}, pH:{{ analysis.ph }})</small>
+                                                    </td>
+                                                    <td><span class="badge bg-success">Completed</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary view-btn"
+                                                                data-bs-toggle="modal" 
+                                                                data-bs-target="#analysisModal"
+                                                                data-id="{{ analysis.id }}"
+                                                                data-result="{{ analysis.result }}"
+                                                                data-n="{{ analysis.n }}"
+                                                                data-p="{{ analysis.p }}"
+                                                                data-k="{{ analysis.k }}"
+                                                                data-temp="{{ analysis.temperature }}"
+                                                                data-humidity="{{ analysis.humidity }}"
+                                                                data-ph="{{ analysis.ph }}"
+                                                                data-rainfall="{{ analysis.rainfall }}">
+                                                            View
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="5" class="text-center">You have not performed any analyses yet.</td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <script>
+        var activeSection = {{ active_section | tojson | safe }};
+    </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navList = document.querySelector('.navbar-nav');
+            // Find the "More" dropdown to insert before
+            const dropdown = navList.querySelector('li.dropdown');
+
+            {% if current_user.is_authenticated %}
+                // User is logged in: Show "My Dashboard" and "Logout"
+                const dashboardItem = document.createElement('li');
+                dashboardItem.className = 'nav-item';
+                dashboardItem.innerHTML = '<a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-user-circle me-1"></i>My Dashboard</a>';
+                
+                const logoutItem = document.createElement('li');
+                logoutItem.className = 'nav-item';
+                logoutItem.innerHTML = '<a class="nav-link" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-1"></i>Logout</a>';
+
+                // Insert before the "More" dropdown
+                navList.insertBefore(dashboardItem, dropdown);
+                navList.insertBefore(logoutItem, dropdown);
+            {% else %}
+                // User is logged out: Show "Login" and "Sign Up"
+                const loginItem = document.createElement('li');
+                loginItem.className = 'nav-item';
+                loginItem.innerHTML = '<a class="nav-link" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-1"></i>Login</a>';
+                
+                const signupItem = document.createElement('li');
+                signupItem.className = 'nav-item';
+                signupItem.innerHTML = '<a class="nav-link" href="{{ url_for('signup') }}"><i class="fas fa-user-plus me-1"></i>Sign Up</a>';
+
+                // Insert before the "More" dropdown
+                navList.insertBefore(loginItem, dropdown);
+                navList.insertBefore(signupItem, dropdown);
+            {% endif %}
+        });
+    </script>
+
+    <div class="modal fade" id="analysisModal" tabindex="-1" aria-labelledby="analysisModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="analysisModalLabel">Analysis Details (ID: <span id="modal-id"></span>)</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <h3 class="text-center mb-3">Recommended Crop: <span id="modal-result" class="text-success"></span></h3>
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <td><strong>Nitrogen (N)</strong></td>
+                        <td id="modal-n"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Phosphorous (P)</strong></td>
+                        <td id="modal-p"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Potassium (K)</strong></td>
+                        <td id="modal-k"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Temperature</strong></td>
+                        <td id="modal-temp"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Humidity</strong></td>
+                        <td id="modal-humidity"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>pH Level</strong></td>
+                        <td id="modal-ph"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rainfall</strong></td>
+                        <td id="modal-rainfall"></td>
+                    </tr>
+                </tbody>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>

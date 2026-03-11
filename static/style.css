@@ -1,0 +1,887 @@
+/* style.css (Blue & Beige Dark Mode - New Fonts) */
+
+/* --- Font Import --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap');
+
+/* --- Root Variables for Theming --- */
+:root {
+  /* Dark Backgrounds */
+  --bg-main: #0F172A;     /* Deep Slate */
+  --card-bg: #1E293B;     /* Lighter Slate */
+  --form-bg: #334155;     /* Slate 700 */
+  --border-color: #334155;
+
+  /* NEW: Light Blue Accent Palette */
+  --blue-100: #E0F2FE; /* lightest */
+  --blue-300: #7DD3FC; /* light */
+  --blue-400: #38BDF8; /* primary */
+  --blue-500: #0EA5E9; /* primary-dark */
+  --blue-600: #0284C7;
+
+  /* NEW: Beige Text Palette */
+  --text-primary: #F5F5DC; /* Beige */
+  --text-secondary: #D2B48C; /* Tan / Darker Beige */
+  --text-muted: #94A3B8;   /* Slate 400 (for secondary info) */
+
+  /* Shadows & Glows */
+  --card-shadow: 0 6px 12px rgba(0, 0, 0, 0.2), 0 12px 24px rgba(0, 0, 0, 0.2);
+  --card-shadow-hover: 0 10px 20px rgba(0, 0, 0, 0.3), 0 20px 40px rgba(0, 0, 0, 0.3);
+  --glow-accent: 0 0 20px rgba(56, 189, 248, 0.4), 0 0 40px rgba(56, 189, 248, 0.2);
+
+  /* Card Radius */
+  --card-radius: 16px;
+
+  /* NEW FONT VARIABLES */
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Bootstrap Overrides */
+  --bs-primary: var(--blue-400);
+  --bs-primary-rgb: 56, 189, 248;
+  --bs-success: var(--blue-400); /* Use blue for success */
+  --bs-success-rgb: 56, 189, 248;
+  --bs-info: var(--blue-500);
+  --bs-warning: #FFA000;
+  --bs-danger: #D32F2F;
+  --bs-body-color: var(--text-primary);
+  --bs-body-bg: var(--bg-main);
+  --bs-font-sans-serif: var(--font-body); /* Set default to Inter */
+}
+
+/* --- Global Styles --- */
+body {
+    font-family: var(--font-body); /* Use Inter for body */
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    transition: background-color 0.3s;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading); /* Use Poppins for headings */
+    font-weight: 600; /* Poppins 600 is 'Semibold' */
+    color: #ffffff; /* Pure White for contrast */
+}
+
+.section {
+    display: none;
+    animation: fadeIn 0.8s;
+}
+
+.section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* --- All Cards (Unified Dark Styling) --- */
+.form-section, .card, .dashboard-card, .region-card, .pest-result, .price-card, .forum-post, .sensor-card, .weather-widget {
+    background: var(--card-bg);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(56, 189, 248, 0.1); /* Subtle blue border */
+}
+
+.feature-card:hover, .dashboard-card:hover, .region-card:hover, .forum-post:hover, .sensor-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--card-shadow-hover);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+/* --- Buttons --- */
+.btn {
+    border-radius: 30px;
+    font-family: var(--font-heading); /* Use Poppins for buttons */
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 10px 24px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary {
+    background-color: var(--blue-400);
+    border-color: var(--blue-400);
+    color: #ffffff;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(var(--bs-primary-rgb), 0.3);
+}
+
+.btn-light {
+    background-color: #f8f9fa;
+    border-color: #f8f9fa;
+    color: #000;
+}
+.btn-light:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #000;
+}
+
+/* --- Forms --- */
+.form-control, .form-select {
+    border-radius: 8px;
+    padding: 12px 18px;
+    background-color: var(--form-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--form-bg);
+    border-color: var(--blue-400);
+    box-shadow: 0 0 0 4px rgba(var(--bs-primary-rgb), 0.15);
+    outline: none;
+    color: #ffffff;
+}
+
+.input-group-text {
+    background-color: var(--blue-600);
+    border: 1px solid var(--blue-600);
+    color: var(--blue-100);
+}
+
+/* --- Loading Screen (Now Dark) --- */
+.loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    transition: opacity 0.5s ease;
+}
+.loader {
+    border: 8px solid #1E293B;
+    border-top: 8px solid var(--blue-400);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+.loading-text {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* --- Navbar --- */
+.navbar {
+    background: var(--card-bg);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.8rem 1rem;
+}
+.navbar-brand {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #ffffff !important;
+    font-family: var(--font-heading); /* Use Poppins */
+}
+.navbar-brand .fa-seedling {
+    color: var(--blue-300); /* Changed to light blue */
+}
+.nav-link {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary) !important;
+    margin-left: 10px;
+    margin-right: 10px;
+    transition: all 0.2s;
+    border-radius: 4px;
+    padding: 8px 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: var(--font-heading); /* Use Poppins */
+}
+.nav-link:hover, .nav-link.active {
+    color: var(--blue-300) !important; /* Changed to light blue */
+    background-color: transparent !important;
+    transform: scale(1.05);
+}
+/* Dropdown Menu Dark Mode */
+.dropdown-menu {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
+}
+.dropdown-item {
+    color: var(--text-secondary);
+    font-family: var(--font-heading); /* Use Poppins */
+    font-weight: 500;
+}
+.dropdown-item:hover {
+    background-color: var(--form-bg);
+    color: var(--blue-300);
+}
+.dropdown-divider {
+    border-top-color: var(--border-color);
+}
+
+
+/* --- Hero Section --- */
+.hero-section {
+    background: linear-gradient(rgba(15, 23, 42, 0.2), rgba(15, 23, 42,0.2)), url('2.jpg') no-repeat center center;
+    background-size: cover;
+    color: white;
+    padding: 120px 0;
+    text-align: center;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-section h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+.hero-section .lead {
+    font-size: 1.5rem;
+    margin: 20px 0 30px;
+    color: var(--text-primary); /* Changed to beige */
+    font-family: var(--font-body); /* Ensure this uses Inter */
+    font-weight: 400;
+}
+
+/* --- Feature Cards --- */
+.feature-card {
+    height: 100%;
+}
+.feature-icon {
+    font-size: 2.5rem;
+    color: var(--blue-400); /* Changed to blue */
+    margin-bottom: 20px;
+}
+.innovation-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background-color: var(--bs-danger);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+.innovation-badge.ai {
+    background-color: var(--bs-info);
+}
+
+/* --- Sensor Grid --- */
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+}
+.sensor-icon { font-size: 2rem; }
+.sensor-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 10px 0;
+    color: var(--text-primary); /* Changed to beige */
+}
+.sensor-label { font-size: 0.9rem; color: var(--text-secondary); }
+.sensor-status {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    border: 2px solid var(--card-bg);
+}
+.status-good { background-color: var(--blue-400); } /* Changed to blue */
+.status-warning { background-color: var(--bs-warning); }
+.status-danger { background-color: var(--bs-danger); }
+
+
+/* --- Soil Analysis Form --- */
+.parameter-input {
+    margin-bottom: 1.25rem;
+}
+.parameter-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.parameter-info {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+.loading-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+}
+
+/* --- Regional Crops --- */
+.state-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.state-option {
+    padding: 10px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+    color: var(--text-secondary);
+}
+.state-option:hover {
+    background-color: var(--form-bg);
+}
+.state-option.active {
+    background-color: var(--blue-500);
+    color: white;
+    border-color: var(--blue-500);
+}
+.region-content {
+    display: none;
+}
+.region-header {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.region-icon { font-size: 3rem; color: var(--blue-400); margin-right: 1.5rem; }
+.region-info h4 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0; }
+.region-details {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+.region-detail-value { font-size: 1.3rem; font-weight: 600; color: #fff; }
+.region-detail-label { font-size: 0.9rem; color: var(--text-secondary); }
+.region-stats {
+    display: flex;
+    justify-content: space-around;
+    background-color: var(--bg-main);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+.region-stat-value { font-size: 1.5rem; font-weight: 700; color: #fff; }
+.region-stat-label { font-size: 0.9rem; color: var(--text-secondary); }
+.crop-recommendations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+}
+.crop-chip {
+    background-color: var(--form-bg);
+    color: var(--blue-300);
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.seasonal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+.season-card {
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: box-shadow 0.3s;
+}
+.season-card:hover {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.season-icon { font-size: 2rem; margin-bottom: 10px; color: var(--blue-400); }
+.season-title { font-weight: 600; margin-bottom: 5px; color: var(--text-primary); }
+.season-crops { font-size: 0.9rem; color: var(--text-secondary); }
+#indiaMap {
+    height: 500px;
+    width: 100%;
+    border-radius: 12px;
+}
+/* Make map tiles dark */
+.leaflet-tile-pane {
+  filter: brightness(0.8) contrast(1.1) invert(1);
+}
+
+/* --- Weather --- */
+.weather-widget {
+    background: linear-gradient(135deg, #0277bd, #004c8f);
+    color: white;
+    box-shadow: 0 10px 30px rgba(2, 119, 189, 0.3);
+}
+.weather-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+.weather-temp { font-size: 3.5rem; font-weight: 700; }
+.weather-icon { font-size: 4rem; opacity: 0.9; }
+.weather-details { display: flex; justify-content: space-around; text-align: center; }
+.weather-detail-value { font-size: 1.2rem; font-weight: 600; }
+.irrigation-schedule .schedule-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.schedule-time { font-weight: 600; color: var(--text-primary); }
+#farmMap {
+    height: 300px;
+    width: 100%;
+    border-radius: 12px;
+}
+
+/* --- Pest Detection --- */
+.pest-detection-area {
+    border: 2px dashed var(--blue-400);
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+    background: var(--form-bg);
+}
+.pest-detection-area:hover { 
+    background-color: var(--card-bg);
+    border-color: var(--blue-300);
+}
+.pest-result {
+    background: var(--bg-main);
+}
+
+/* --- Market Prices --- */
+.price-card {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+}
+.price-change { font-weight: 600; }
+.price-up { color: var(--blue-400); }
+.price-down { color: var(--bs-danger); }
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+/* Make charts dark mode */
+canvas {
+    background-color: transparent;
+}
+.chart-container {
+    background: var(--bg-main);
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+/* --- Fertilizer Calculator --- */
+.fertilizer-result {
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+}
+.fertilizer-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.fertilizer-item:last-child { border-bottom: none; }
+
+/* --- Crop Calendar --- */
+#cropCalendar {
+    padding: 2rem;
+}
+/* FullCalendar Dark Mode */
+.fc {
+    color: var(--text-secondary);
+}
+.fc .fc-toolbar-title {
+    color: #fff;
+}
+.fc .fc-button-primary {
+    background-color: var(--blue-500);
+    border-color: var(--blue-500);
+}
+.fc .fc-button-primary:hover {
+    background-color: var(--blue-600);
+    border-color: var(--blue-600);
+}
+.fc-daygrid-day-number {
+    color: var(--text-primary);
+}
+.fc-day-today {
+    background-color: var(--form-bg) !important;
+}
+
+/* --- Dashboard --- */
+.dashboard-stat .stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--blue-300);
+}
+.dashboard-stat .stat-label {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+.dashboard-stat .stat-icon {
+    font-size: 1.5rem;
+    color: var(--blue-400);
+    opacity: 0.5;
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+}
+#satelliteMap {
+    height: 400px;
+    border-radius: 10px;
+    background-color: #333;
+}
+.timeline .d-flex {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+.timeline .d-flex:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+/* --- Community --- */
+.forum-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.forum-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+.forum-author { font-weight: 600; color: #fff; }
+.forum-time { font-size: 0.85rem; color: var(--text-muted); }
+.forum-actions {
+    margin-top: 1rem;
+    color: var(--text-muted);
+}
+.forum-action {
+    margin-right: 1.5rem;
+    cursor: pointer;
+}
+.forum-action:hover { color: var(--blue-400); }
+
+/* --- Tutorial --- */
+.tutorial-section {
+    max-width: 800px;
+    margin: auto;
+}
+.tutorial-step {
+    display: flex;
+    margin-bottom: 2rem;
+}
+.step-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    background-color: var(--blue-500);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 1.5rem;
+}
+.step-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+/* --- Chatbot (Dark Glassmorphism) --- */
+.chatbot-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(45deg, var(--blue-500), var(--blue-600));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(var(--bs-primary-rgb), 0.4);
+    z-index: 1000;
+    animation: pulse 2s infinite;
+}
+.chatbot-container {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 350px;
+    max-width: 90%;
+    height: 500px;
+    background: rgba(18, 18, 18, 0.8); /* Dark glass */
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: var(--card-radius);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    z-index: 999;
+    transform: scale(0);
+    transform-origin: bottom right;
+    transition: transform 0.3s ease-out;
+}
+.chatbot-container.active {
+    transform: scale(1);
+}
+.chatbot-header {
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+    color: white;
+    padding: 1rem;
+    border-top-left-radius: var(--card-radius);
+    border-top-right-radius: var(--card-radius);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.chatbot-header h5 {
+    color: white;
+    margin-bottom: 0;
+}
+.chatbot-messages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+.message {
+    display: flex;
+    margin-bottom: 1rem;
+}
+.message.bot .message-content {
+    background-color: #2c3e50; /* Dark blue-grey */
+    color: var(--text-primary);
+    border-radius: 0 15px 15px 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.message.user {
+    justify-content: flex-end;
+}
+.message.user .message-content {
+    background-color: var(--blue-500);
+    color: white;
+    border-radius: 15px 0 15px 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.message-content {
+    padding: 10px 15px;
+    max-width: 80%;
+}
+.chatbot-input {
+    display: flex;
+    padding: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+.chatbot-input input {
+    flex-grow: 1;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 8px 15px;
+    margin-right: 10px;
+    background-color: var(--form-bg);
+    color: #fff;
+}
+.chatbot-input button {
+    border: none;
+    background: var(--blue-500);
+    color: white;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0;
+}
+.quick-action {
+    background: var(--form-bg);
+    border: 1px solid var(--blue-400);
+    color: var(--blue-300);
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s, color 0.2s;
+}
+.quick-action:hover {
+    background: var(--blue-500);
+    color: #fff;
+}
+
+/* --- Floating Buttons --- */
+.fab {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: #FFA000;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 998;
+    transition: transform 0.2s ease;
+}
+.fab:hover {
+    transform: scale(1.1);
+}
+.mobile-toggle {
+    position: fixed;
+    bottom: 160px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: var(--bs-info);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 998;
+    transition: transform 0.2s ease;
+}
+.mobile-toggle:hover {
+    transform: scale(1.1);
+}
+
+/* --- Modal Dark Mode --- */
+.modal-content {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+}
+.modal-header .btn-close {
+    filter: invert(1) grayscale(100) brightness(2);
+}
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+}
+.table {
+    color: var(--text-secondary); /* Sets text for table */
+}
+.table strong {
+    color: var(--text-primary); /* Makes labels slightly brighter */
+}
+
+
+/* --- Pulse Animation for Chatbot Toggle --- */
+@keyframes pulse {
+    0% { 
+        transform: scale(0.95); 
+        box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0.7);
+    }
+    70% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 10px rgba(var(--bs-primary-rgb), 0);
+    }
+    100% { 
+        transform: scale(0.95); 
+        box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0);
+    }
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+    .hero-section h1 { font-size: 2.5rem; }
+    .hero-section .lead { font-size: 1.2rem; }
+    .seasonal-grid { grid-template-columns: 1fr; }
+    .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-section { padding: 1.5rem; }
+}
+
+/* **********************************************
+* FIX FOR INVISIBLE TEXT
+**********************************************
+*/
+.text-muted {
+    color: var(--text-muted) !important; /* Uses our beige-theme's muted color */
+}
+
+.table td, .table th {
+    color: var(--text-primary) !important; /* Main beige text */
+}
+
+.table td small {
+    color: var(--text-secondary) !important; /* Darker tan/beige text */
+    font-weight: 500;
+}
+
+/* Fix for modal text */
+.modal-body .table td {
+    color: var(--text-secondary) !important;
+}
+
+.modal-body .table strong {
+    color: var(--text-primary) !important; /* Brighter beige for labels in modal */
+}
+/* END OF FIX */

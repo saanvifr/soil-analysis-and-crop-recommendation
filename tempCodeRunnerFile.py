@@ -1,0 +1,1 @@
+print("Model training complete and saved as 'crop_model.pkl'")
