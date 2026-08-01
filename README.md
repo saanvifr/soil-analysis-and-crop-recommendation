@@ -129,7 +129,7 @@ soil-analysis-and-crop-recommendation/
 ### 1️⃣ Clone Repository
 
 ```bash
-git clone https://github.com/Satyamsin004/soil-analysis-and-crop-recommendation
+git clone https://github.com/saanvifr/soil-analysis-and-crop-recommendation
 cd soil-analysis-and-crop-recommendation
 ```
 
